@@ -90,6 +90,28 @@ const CONFIG = {
     icon: RotateCcw,
     className: 'bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30',
   },
+
+  // Shift statuses
+  OPEN: {
+    label: 'Open',
+    icon: CheckCircle2,
+    className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+  },
+  CLOSED: {
+    label: 'Closed',
+    icon: Clock,
+    className: 'bg-muted text-muted-foreground border-border',
+  },
+  CASH_IN: {
+    label: 'Cash In',
+    icon: ArrowUpCircle,
+    className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+  },
+  CASH_OUT: {
+    label: 'Cash Out',
+    icon: ArrowDownCircle,
+    className: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30',
+  },
 }
 
 export function StatusBadge({ status, label, className }) {
