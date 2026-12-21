@@ -4,6 +4,9 @@ import { RoleRoute } from '@/routes/RoleRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { LoginPage } from '@/pages/auth/LoginPage'
+import { PosPage } from '@/pages/pos/PosPage'
+import { OrdersPage } from '@/pages/orders/OrdersPage'
+import { OrderDetailsPage } from '@/pages/orders/OrderDetailsPage'
 import { CustomersPage } from '@/pages/customers/CustomersPage'
 import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
 import { CategoriesPage } from '@/pages/categories/CategoriesPage'
@@ -41,18 +44,9 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomeRoute />} />
-          <Route
-            path="/pos"
-            element={<PlaceholderPage title="POS Terminal" description="Create and pay orders" />}
-          />
-          <Route
-            path="/orders"
-            element={<PlaceholderPage title="Orders" description="View and manage orders" />}
-          />
-          <Route
-            path="/orders/:id"
-            element={<PlaceholderPage title="Order Details" description="Inspect order and receipt" />}
-          />
+          <Route path="/pos" element={<PosPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:id" element={<OrderDetailsPage />} />
           <Route path="/customers" element={<CustomersPage />} />
           <Route path="/customers/:id" element={<CustomerDetailsPage />} />
 
