@@ -60,4 +60,9 @@ export const orderService = {
     const { data } = await api.get(`/orders/${id}/receipt`)
     return data
   },
+
+  async getKot(id) {
+    const { data } = await api.get(`/orders/${id}/kot`)
+    return data
+  },
 }

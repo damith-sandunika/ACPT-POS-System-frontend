@@ -6,6 +6,10 @@ export function roundMoney(value) {
   return Math.round((num + Number.EPSILON) * 100) / 100
 }
 
+export function computeEffectiveUnitPrice(basePrice, modifiersPrice = 0) {
+  return roundMoney(Number(basePrice ?? 0) + Number(modifiersPrice ?? 0))
+}
+
 export function calculateOrderTotals({
   lines = [],
   orderType = ORDER_TYPES.DINE_IN,

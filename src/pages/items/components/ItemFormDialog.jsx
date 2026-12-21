@@ -21,6 +21,8 @@ import { useCategories } from '@/hooks/queries/useCategories'
 import { useIngredients } from '@/hooks/queries/useIngredients'
 import { applyServerErrors } from '@/lib/formErrors'
 import { RecipeEditor } from './RecipeEditor'
+import { PortionsEditor } from './PortionsEditor'
+import { ModifiersEditor } from './ModifiersEditor'
 
 export function ItemFormDialog({ open, onOpenChange, item }) {
   const isEdit = Boolean(item)
@@ -47,6 +49,8 @@ export function ItemFormDialog({ open, onOpenChange, item }) {
       imageUrl: '',
       active: true,
       recipe: [],
+      portions: [],
+      modifiers: [],
     },
   })
 
@@ -65,6 +69,24 @@ export function ItemFormDialog({ open, onOpenChange, item }) {
             ingredientId: r.ingredientId,
             quantity: r.quantity,
           })) ?? [],
+        portions:
+          item?.portions?.map((p, idx) => ({
+            id: p.id,
+            name: p.name,
+            sellingPrice: p.sellingPrice,
+            costPrice: p.costPrice ?? 0,
+            recipeMultiplier: p.recipeMultiplier ?? 1,
+            displayOrder: p.displayOrder ?? idx,
+            active: p.active ?? true,
+          })) ?? [],
+        modifiers:
+          item?.modifiers?.map((m) => ({
+            id: m.id,
+            name: m.name,
+            price: m.price ?? 0,
+            cost: m.cost ?? 0,
+            active: m.active ?? true,
+          })) ?? [],
       })
     }
   }, [open, item, form])
@@ -73,6 +95,22 @@ export function ItemFormDialog({ open, onOpenChange, item }) {
     const payload = {
       ...values,
       imageUrl: values.imageUrl?.trim() || null,
+      portions: (values.portions || []).map((p, idx) => ({
+        ...(p.id ? { id: p.id } : {}),
+        name: p.name,
+        sellingPrice: Number(p.sellingPrice),
+        costPrice: Number(p.costPrice ?? 0),
+        recipeMultiplier: Number(p.recipeMultiplier ?? 1),
+        displayOrder: Number(p.displayOrder ?? idx),
+        active: Boolean(p.active),
+      })),
+      modifiers: (values.modifiers || []).map((m) => ({
+        ...(m.id ? { id: m.id } : {}),
+        name: m.name,
+        price: Number(m.price ?? 0),
+        cost: Number(m.cost ?? 0),
+        active: Boolean(m.active),
+      })),
     }
     try {
       if (isEdit) {
@@ -153,6 +191,10 @@ export function ItemFormDialog({ open, onOpenChange, item }) {
                 </div>
 
                 <RecipeEditor form={form} ingredients={ingredients} />
+
+                <PortionsEditor form={form} />
+
+                <ModifiersEditor form={form} />
 
                 <SwitchField
                   control={form.control}

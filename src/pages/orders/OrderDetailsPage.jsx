@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useReactToPrint } from 'react-to-print'
 import {
   ArrowLeft,
+  ChefHat,
   CreditCard,
   Pencil,
   Printer,
@@ -28,6 +29,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { MoneyText } from '@/components/common/MoneyText'
 import { ErrorState } from '@/components/common/ErrorState'
 import { Receipt } from '@/components/receipt/Receipt'
+import { KotTicket } from '@/components/receipt/KotTicket'
 import {
   useCancelOrder,
   useOrder,
@@ -59,8 +61,10 @@ export function OrderDetailsPage() {
   const [payOpen, setPayOpen] = useState(false)
   const [actionMode, setActionMode] = useState(null) // 'cancel' | 'refund' | null
   const [printMode, setPrintMode] = useState(null) // 'reprint' | 'fresh' | null
+  const [printingKot, setPrintingKot] = useState(false)
 
   const receiptRef = useRef(null)
+  const kotRef = useRef(null)
 
   const { data: order, isLoading, isError, error, refetch } = useOrder(id)
   const { data: settings } = useSettings()
@@ -74,6 +78,12 @@ export function OrderDetailsPage() {
     onAfterPrint: () => setPrintMode(null),
   })
 
+  const triggerKotPrint = useReactToPrint({
+    contentRef: kotRef,
+    documentTitle: order?.kotNumber || order?.orderNo || 'KOT',
+    onAfterPrint: () => setPrintingKot(false),
+  })
+
   useEffect(() => {
     if (printMode && order) {
       const timer = setTimeout(() => {
@@ -82,6 +92,15 @@ export function OrderDetailsPage() {
       return () => clearTimeout(timer)
     }
   }, [printMode, order, triggerPrint])
+
+  useEffect(() => {
+    if (printingKot && order) {
+      const timer = setTimeout(() => {
+        triggerKotPrint()
+      }, 100)
+      return () => clearTimeout(timer)
+    }
+  }, [printingKot, order, triggerKotPrint])
 
   const handlePay = async (paymentPayload) => {
     try {
@@ -143,6 +162,11 @@ export function OrderDetailsPage() {
             <Button variant="outline" onClick={() => navigate('/orders')}>
               <ArrowLeft className="size-4" />
               Orders
+            </Button>
+
+            <Button variant="outline" onClick={() => setPrintingKot(true)}>
+              <ChefHat className="size-4" />
+              Print KOT
             </Button>
 
             {isPending && (
@@ -209,7 +233,26 @@ export function OrderDetailsPage() {
                 <TableBody>
                   {(order.items || []).map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell className="font-medium">{item.itemName}</TableCell>
+                      <TableCell>
+                        <div className="font-medium">
+                          {item.itemName}
+                          {item.portionName && (
+                            <Badge variant="secondary" className="ml-1.5 text-[10px]">
+                              {item.portionName}
+                            </Badge>
+                          )}
+                        </div>
+                        {item.modifiersSummary && (
+                          <p className="text-xs text-muted-foreground">
+                            + {item.modifiersSummary}
+                          </p>
+                        )}
+                        {item.kitchenNote && (
+                          <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                            Note: {item.kitchenNote}
+                          </p>
+                        )}
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
                       <TableCell className="text-right">
                         <MoneyText amount={item.unitPrice} />
@@ -298,6 +341,12 @@ export function OrderDetailsPage() {
                   {ORDER_TYPE_LABELS[order.orderType] || order.orderType}
                 </Badge>
               </div>
+              {order.kotNumber && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">KOT No</span>
+                  <span className="font-mono font-medium">{order.kotNumber}</span>
+                </div>
+              )}
               {order.tableNo && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Table No</span>
@@ -426,7 +475,7 @@ export function OrderDetailsPage() {
         onConfirm={handleCancelOrRefund}
       />
 
-      {/* Hidden Printable 80mm Receipt */}
+      {/* Hidden Printable 80mm Receipt & KOT */}
       <div className="hidden">
         <Receipt
           ref={receiptRef}
@@ -434,6 +483,7 @@ export function OrderDetailsPage() {
           settings={settings}
           isReprint={printMode === 'reprint'}
         />
+        <KotTicket ref={kotRef} order={order} settings={settings} />
       </div>
     </div>
   )

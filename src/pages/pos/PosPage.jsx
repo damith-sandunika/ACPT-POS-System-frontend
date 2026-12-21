@@ -3,6 +3,7 @@ import { useReactToPrint } from 'react-to-print'
 import { toast } from 'sonner'
 import { SearchInput } from '@/components/common/SearchInput'
 import { Receipt } from '@/components/receipt/Receipt'
+import { KotTicket } from '@/components/receipt/KotTicket'
 import { useCategories } from '@/hooks/queries/useCategories'
 import { useItems } from '@/hooks/queries/useItems'
 import { useSettings } from '@/hooks/queries/useSettings'
@@ -15,6 +16,7 @@ import { CategoryTabs } from './components/CategoryTabs'
 import { ItemGrid } from './components/ItemGrid'
 import { Cart } from './components/Cart'
 import { PaymentDialog } from './components/PaymentDialog'
+import { CustomizeItemDialog } from './components/CustomizeItemDialog'
 
 export function PosPage() {
   const { hasRole } = useAuth()
@@ -23,10 +25,14 @@ export function PosPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState('ALL')
   const [search, setSearch] = useState('')
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [customizingItem, setCustomizingItem] = useState(null)
   const [receiptOrder, setReceiptOrder] = useState(null)
+  const [kotOrder, setKotOrder] = useState(null)
+  const [lastOrderForKot, setLastOrderForKot] = useState(null)
 
   const searchInputRef = useRef(null)
   const receiptRef = useRef(null)
+  const kotRef = useRef(null)
 
   const { data: categories = [] } = useCategories({ active: true })
   const {
@@ -64,6 +70,7 @@ export function PosPage() {
     decrementQty,
     removeLine,
     setLineDiscount,
+    setLineNote,
     setOrderType,
     setTableNo,
     setTable,
@@ -106,7 +113,7 @@ export function PosPage() {
   const cartQtyById = useMemo(() => {
     const map = {}
     lines.forEach((l) => {
-      map[l.menuItemId] = l.quantity
+      map[l.menuItemId] = (map[l.menuItemId] || 0) + l.quantity
     })
     return map
   }, [lines])
@@ -117,6 +124,12 @@ export function PosPage() {
     onAfterPrint: () => setReceiptOrder(null),
   })
 
+  const handlePrintKot = useReactToPrint({
+    contentRef: kotRef,
+    documentTitle: kotOrder?.kotNumber || kotOrder?.orderNo || 'KOT',
+    onAfterPrint: () => setKotOrder(null),
+  })
+
   useEffect(() => {
     if (receiptOrder) {
       const timer = setTimeout(() => {
@@ -125,6 +138,25 @@ export function PosPage() {
       return () => clearTimeout(timer)
     }
   }, [receiptOrder, handlePrint])
+
+  useEffect(() => {
+    if (kotOrder) {
+      const timer = setTimeout(() => {
+        handlePrintKot()
+      }, 100)
+      return () => clearTimeout(timer)
+    }
+  }, [kotOrder, handlePrintKot])
+
+  const handleTapItem = (item) => {
+    const hasActivePortions = (item.portions || []).some((p) => p.active !== false)
+    const hasActiveModifiers = (item.modifiers || []).some((m) => m.active !== false)
+    if (hasActivePortions || hasActiveModifiers) {
+      setCustomizingItem(item)
+    } else {
+      addItem(item)
+    }
+  }
 
   const validateBeforeSubmit = useCallback(() => {
     if (lines.length === 0) {
@@ -207,16 +239,28 @@ export function PosPage() {
     if (!validateBeforeSubmit()) return
     const payload = buildOrderRequest()
     try {
+      let savedOrder
       if (editingOrderId) {
-        const updated = await updateOrderMutation.mutateAsync({
+        savedOrder = await updateOrderMutation.mutateAsync({
           id: editingOrderId,
           payload,
         })
-        toast.success(`Pending order ${updated.orderNo} updated`)
+        toast.success(`Pending order ${savedOrder.orderNo} updated`, {
+          action: {
+            label: 'Print KOT',
+            onClick: () => setKotOrder(savedOrder),
+          },
+        })
       } else {
-        const created = await createOrderMutation.mutateAsync(payload)
-        toast.success(`Order ${created.orderNo} saved as pending`)
+        savedOrder = await createOrderMutation.mutateAsync(payload)
+        toast.success(`Order ${savedOrder.orderNo} saved as pending`, {
+          action: {
+            label: 'Print KOT',
+            onClick: () => setKotOrder(savedOrder),
+          },
+        })
       }
+      setLastOrderForKot(savedOrder)
       clearCart()
     } catch (err) {
       toast.error(err?.message || 'Failed to save pending order')
@@ -242,9 +286,15 @@ export function PosPage() {
         completedOrder = await createOrderMutation.mutateAsync(payload)
       }
 
-      toast.success(`Order ${completedOrder.orderNo} paid! Printing receipt...`)
+      toast.success(`Order ${completedOrder.orderNo} paid! Printing receipt...`, {
+        action: {
+          label: 'Print KOT',
+          onClick: () => setKotOrder(completedOrder),
+        },
+      })
       setPaymentOpen(false)
       clearCart()
+      setLastOrderForKot(completedOrder)
       setReceiptOrder(completedOrder)
     } catch (err) {
       toast.error(err?.message || 'Payment failed')
@@ -285,7 +335,7 @@ export function PosPage() {
             isError={itemsError}
             error={itemsErr}
             onRetry={refetchItems}
-            onAddItem={addItem}
+            onAddItem={handleTapItem}
           />
         </div>
       </div>
@@ -310,6 +360,9 @@ export function PosPage() {
           maxCashierDiscountPercent={maxCashierDiscountPercent}
           isSavingPending={createOrderMutation.isPending || updateOrderMutation.isPending}
           parkedCarts={parkedCarts}
+          lastOrderForKot={lastOrderForKot}
+          onPrintLastKot={() => lastOrderForKot && setKotOrder(lastOrderForKot)}
+          onDismissLastKot={() => setLastOrderForKot(null)}
           onParkCart={handleParkCart}
           onResumeParkedCart={handleResumeParkedCart}
           onDeleteParkedCart={handleDeleteParkedCart}
@@ -321,6 +374,7 @@ export function PosPage() {
           onDecrementQty={decrementQty}
           onRemoveLine={removeLine}
           onSetLineDiscount={setLineDiscount}
+          onSetLineNote={setLineNote}
           onSetBillDiscount={setBillDiscount}
           onToggleServiceCharge={setApplyServiceCharge}
           onClearCart={clearCart}
@@ -328,6 +382,13 @@ export function PosPage() {
           onOpenPayment={handleOpenPayment}
         />
       </div>
+
+      <CustomizeItemDialog
+        open={Boolean(customizingItem)}
+        onOpenChange={(open) => !open && setCustomizingItem(null)}
+        item={customizingItem}
+        onConfirm={(item, opts) => addItem(item, opts)}
+      />
 
       <PaymentDialog
         open={paymentOpen}
@@ -337,9 +398,10 @@ export function PosPage() {
         onConfirmPayment={handleConfirmPayment}
       />
 
-      {/* Hidden Printable 80mm Receipt */}
+      {/* Hidden Printable 80mm Receipt & KOT */}
       <div className="hidden">
         <Receipt ref={receiptRef} order={receiptOrder} settings={settings} />
+        <KotTicket ref={kotRef} order={kotOrder} settings={settings} />
       </div>
     </div>
   )
