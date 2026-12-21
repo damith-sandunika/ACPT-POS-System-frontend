@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   ShoppingCart,
+  Armchair,
   ReceiptText,
   Users,
   Utensils,
@@ -28,6 +29,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: [ROLES.ADMIN], end: true },
       { to: '/pos', label: 'POS Terminal', icon: ShoppingCart, roles: [ROLES.ADMIN, ROLES.CASHIER] },
+      { to: '/tables', label: 'Tables', icon: Armchair, roles: [ROLES.ADMIN, ROLES.CASHIER] },
       { to: '/orders', label: 'Orders', icon: ReceiptText, roles: [ROLES.ADMIN, ROLES.CASHIER] },
       { to: '/customers', label: 'Customers', icon: Users, roles: [ROLES.ADMIN, ROLES.CASHIER] },
     ],
