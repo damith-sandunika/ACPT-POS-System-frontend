@@ -9,7 +9,14 @@ import {
 } from '@/components/ui/chart'
 import { MoneyText } from '@/components/common/MoneyText'
 import { formatCurrency } from '@/lib/formatters'
-import { ORDER_TYPE_LABELS, PAYMENT_METHOD_LABELS } from '@/lib/constants'
+import { ORDER_TYPE_LABELS, PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '@/lib/constants'
+
+const PAYMENT_METHOD_ORDER = [
+  PAYMENT_METHODS.CASH,
+  PAYMENT_METHODS.CARD,
+  PAYMENT_METHODS.LANKA_QR,
+  PAYMENT_METHODS.BANK_TRANSFER,
+]
 
 const CHART_CONFIG = {
   netSales: {
@@ -23,8 +30,11 @@ const CHART_CONFIG = {
 }
 
 export function RevenueChart({ breakdown = [], byPaymentMethod = {}, byOrderType = {} }) {
-  const paymentEntries = Object.entries(byPaymentMethod || {})
-  const totalPayment = paymentEntries.reduce((sum, [, val]) => sum + Number(val ?? 0), 0)
+  const paymentEntries = PAYMENT_METHOD_ORDER.map((method) => [
+    method,
+    Number(byPaymentMethod?.[method] ?? 0),
+  ])
+  const totalPayment = paymentEntries.reduce((sum, [, val]) => sum + val, 0)
 
   const orderTypeEntries = Object.entries(byOrderType || {})
   const totalOrderType = orderTypeEntries.reduce((sum, [, val]) => sum + Number(val ?? 0), 0)

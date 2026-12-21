@@ -98,10 +98,12 @@ export function OrdersPage() {
       {
         accessorKey: 'paymentMethod',
         header: 'Payment',
-        cell: ({ row }) =>
-          row.original.paymentMethod
-            ? PAYMENT_METHOD_LABELS[row.original.paymentMethod] || row.original.paymentMethod
-            : '—',
+        cell: ({ row }) => {
+          const pm = row.original.paymentMethod
+          if (!pm) return '—'
+          if (pm === 'SPLIT') return <Badge variant="secondary">Split</Badge>
+          return PAYMENT_METHOD_LABELS[pm] || pm
+        },
       },
       {
         accessorKey: 'grandTotal',

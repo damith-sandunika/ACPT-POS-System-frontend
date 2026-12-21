@@ -24,9 +24,14 @@ export const cancelRefundSchema = z.object({
 export function createPaymentSchema(grandTotal) {
   return z
     .object({
-      method: z.enum([PAYMENT_METHODS.CASH, PAYMENT_METHODS.CARD]),
+      method: z.enum([
+        PAYMENT_METHODS.CASH,
+        PAYMENT_METHODS.CARD,
+        PAYMENT_METHODS.LANKA_QR,
+        PAYMENT_METHODS.BANK_TRANSFER,
+      ]),
       amountTendered: z.coerce.number().optional(),
-      cardReference: z.string().trim().max(30, 'Max 30 characters').optional().or(z.literal('')),
+      cardReference: z.string().trim().max(50, 'Max 50 characters').optional().or(z.literal('')),
     })
     .refine(
       (data) => {

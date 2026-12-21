@@ -1,6 +1,11 @@
 import { forwardRef } from 'react'
 import { formatAmount, formatDate } from '@/lib/formatters'
-import { DISCOUNT_TYPES, ORDER_TYPE_LABELS, PAYMENT_METHODS } from '@/lib/constants'
+import {
+  DISCOUNT_TYPES,
+  ORDER_TYPE_LABELS,
+  PAYMENT_METHODS,
+  PAYMENT_METHOD_LABELS,
+} from '@/lib/constants'
 
 export const Receipt = forwardRef(function Receipt({ order, settings, isReprint = false }, ref) {
   if (!order) return null
@@ -156,36 +161,63 @@ export const Receipt = forwardRef(function Receipt({ order, settings, isReprint 
         </div>
       </div>
 
-      {/* Payment */}
-      {order.payment && (
-        <div className="space-y-0.5 text-[10px]">
-          {order.payment.method === PAYMENT_METHODS.CASH ? (
-            <>
-              <div className="flex justify-between">
-                <span>Cash</span>
-                <span className="tabular-nums">{formatAmount(order.payment.amountTendered)}</span>
-              </div>
-              <div className="flex justify-between font-bold">
-                <span>Change</span>
-                <span className="tabular-nums">{formatAmount(order.payment.changeAmount)}</span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex justify-between">
-                <span>Card</span>
-                <span className="tabular-nums">{formatAmount(order.payment.amount)}</span>
-              </div>
-              {order.payment.cardReference && (
-                <div className="flex justify-between">
-                  <span>Card Ref</span>
-                  <span>{order.payment.cardReference}</span>
+      {/* Payments */}
+      {(() => {
+        const paymentList =
+          order.payments && order.payments.length > 0
+            ? order.payments
+            : order.payment
+              ? [order.payment]
+              : []
+        if (paymentList.length === 0) return null
+        return (
+          <div className="space-y-1 text-[10px]">
+            {paymentList.length > 1 && (
+              <div className="font-bold uppercase">Split Payment</div>
+            )}
+            {paymentList.map((p, idx) => {
+              const label = PAYMENT_METHOD_LABELS[p.method] || p.method
+              const refText = p.reference || p.cardReference
+              return (
+                <div key={p.id ?? idx} className="space-y-0.5">
+                  {p.method === PAYMENT_METHODS.CASH ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span>
+                          {label}
+                          {paymentList.length > 1 ? ` (${formatAmount(p.amount)})` : ''}
+                        </span>
+                        <span className="tabular-nums">
+                          {formatAmount(p.amountTendered ?? p.amount)}
+                        </span>
+                      </div>
+                      {Number(p.changeAmount ?? 0) > 0 && (
+                        <div className="flex justify-between font-bold">
+                          <span>Change</span>
+                          <span className="tabular-nums">{formatAmount(p.changeAmount)}</span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-between">
+                        <span>{label}</span>
+                        <span className="tabular-nums">{formatAmount(p.amount)}</span>
+                      </div>
+                      {refText && (
+                        <div className="flex justify-between text-[9px]">
+                          <span>Ref</span>
+                          <span>{refText}</span>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
+              )
+            })}
+          </div>
+        )
+      })()}
 
       <div className="my-1.5 border-t border-dashed border-black" />
 
