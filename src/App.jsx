@@ -15,9 +15,10 @@ import { ItemsPage } from '@/pages/items/ItemsPage'
 import { IngredientsPage } from '@/pages/ingredients/IngredientsPage'
 import { LowStockReportPage } from '@/pages/reports/LowStockReportPage'
 import { RevenueReportPage } from '@/pages/reports/RevenueReportPage'
+import { UsersPage } from '@/pages/users/UsersPage'
+import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { ForbiddenPage } from '@/pages/errors/ForbiddenPage'
-import { PageHeader } from '@/components/common/PageHeader'
 import { useAuth } from '@/hooks/useAuth'
 import { ROLES } from '@/lib/constants'
 
@@ -27,14 +28,6 @@ function HomeRoute() {
     return <Navigate to="/pos" replace />
   }
   return <DashboardPage />
-}
-
-function PlaceholderPage({ title, description }) {
-  return (
-    <div className="space-y-6">
-      <PageHeader title={title} description={description} />
-    </div>
-  )
 }
 
 export default function App() {
@@ -59,14 +52,8 @@ export default function App() {
             <Route path="/ingredients" element={<IngredientsPage />} />
             <Route path="/reports/low-stock" element={<LowStockReportPage />} />
             <Route path="/reports/revenue" element={<RevenueReportPage />} />
-            <Route
-              path="/users"
-              element={<PlaceholderPage title="Users" description="Manage staff accounts" />}
-            />
-            <Route
-              path="/settings"
-              element={<PlaceholderPage title="Settings" description="Shop, receipt, and POS preferences" />}
-            />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
 
           <Route path="/403" element={<ForbiddenPage />} />
