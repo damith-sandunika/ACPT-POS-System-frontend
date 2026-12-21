@@ -16,6 +16,7 @@ export function Cart({
   editingOrderId,
   editingOrderNo,
   orderType,
+  tableId,
   tableNo,
   customer,
   totals,
@@ -34,6 +35,7 @@ export function Cart({
   onDeleteParkedCart,
   onOrderTypeChange,
   onTableNoChange,
+  onSelectTable,
   onCustomerChange,
   onIncrementQty,
   onDecrementQty,
@@ -158,9 +160,11 @@ export function Cart({
       <div className="space-y-2.5 border-b px-4 py-3">
         <OrderTypeSelector
           orderType={orderType}
+          tableId={tableId}
           tableNo={tableNo}
           onChangeType={onOrderTypeChange}
           onChangeTableNo={onTableNoChange}
+          onSelectTable={onSelectTable}
         />
         <CustomerSelector
           customer={customer}

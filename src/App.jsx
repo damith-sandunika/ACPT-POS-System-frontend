@@ -6,6 +6,7 @@ import { AuthLayout } from '@/components/layout/AuthLayout'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { PosPage } from '@/pages/pos/PosPage'
+import { TablesPage } from '@/pages/tables/TablesPage'
 import { OrdersPage } from '@/pages/orders/OrdersPage'
 import { OrderDetailsPage } from '@/pages/orders/OrderDetailsPage'
 import { CustomersPage } from '@/pages/customers/CustomersPage'
@@ -41,6 +42,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomeRoute />} />
           <Route path="/pos" element={<PosPage />} />
+          <Route path="/tables" element={<TablesPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/orders/:id" element={<OrderDetailsPage />} />
           <Route path="/customers" element={<CustomersPage />} />
