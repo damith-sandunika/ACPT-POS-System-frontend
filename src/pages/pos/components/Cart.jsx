@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { CreditCard, Loader2, PauseCircle, Save, ShoppingCart, Trash2, X } from 'lucide-react'
+import {
+  ChefHat,
+  CreditCard,
+  Loader2,
+  PauseCircle,
+  Save,
+  ShoppingCart,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -30,6 +39,9 @@ export function Cart({
   maxCashierDiscountPercent,
   isSavingPending,
   parkedCarts = [],
+  lastOrderForKot = null,
+  onPrintLastKot,
+  onDismissLastKot,
   onParkCart,
   onResumeParkedCart,
   onDeleteParkedCart,
@@ -41,6 +53,7 @@ export function Cart({
   onDecrementQty,
   onRemoveLine,
   onSetLineDiscount,
+  onSetLineNote,
   onSetBillDiscount,
   onToggleServiceCharge,
   onClearCart,
@@ -156,6 +169,33 @@ export function Cart({
         onDelete={onDeleteParkedCart}
       />
 
+      {/* Quick Print KOT Banner for Last Placed/Saved Order */}
+      {lastOrderForKot && (
+        <div className="flex items-center justify-between gap-2 border-b bg-primary/5 px-3 py-2 text-xs">
+          <div className="min-w-0 truncate">
+            <span className="font-semibold text-primary">
+              {lastOrderForKot.kotNumber || lastOrderForKot.orderNo}
+            </span>
+            <span className="ml-1.5 text-muted-foreground">ready for kitchen</span>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <Button type="button" size="xs" onClick={onPrintLastKot}>
+              <ChefHat className="size-3.5" />
+              Print KOT
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Dismiss KOT banner"
+              onClick={onDismissLastKot}
+            >
+              <X className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Order Type + Customer */}
       <div className="space-y-2.5 border-b px-4 py-3">
         <OrderTypeSelector
@@ -185,12 +225,13 @@ export function Cart({
           <div className="space-y-2">
             {totals.lines.map((line) => (
               <CartLine
-                key={line.menuItemId}
+                key={line.lineKey || String(line.menuItemId)}
                 line={line}
                 onIncrement={onIncrementQty}
                 onDecrement={onDecrementQty}
                 onRemove={onRemoveLine}
                 onOpenDiscount={(l) => setDiscountTarget(l)}
+                onSetNote={onSetLineNote}
               />
             ))}
           </div>
@@ -270,14 +311,16 @@ export function Cart({
           if (discountTarget === 'BILL') {
             onSetBillDiscount(discountType, discountValue, note)
           } else if (discountTarget) {
-            onSetLineDiscount(discountTarget.menuItemId, discountType, discountValue)
+            const lineId = discountTarget.lineKey || String(discountTarget.menuItemId)
+            onSetLineDiscount(lineId, discountType, discountValue)
           }
         }}
         onClear={() => {
           if (discountTarget === 'BILL') {
             onSetBillDiscount(null, 0, '')
           } else if (discountTarget) {
-            onSetLineDiscount(discountTarget.menuItemId, null, 0)
+            const lineId = discountTarget.lineKey || String(discountTarget.menuItemId)
+            onSetLineDiscount(lineId, null, 0)
           }
         }}
       />

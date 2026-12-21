@@ -88,14 +88,23 @@ export const Receipt = forwardRef(function Receipt({ order, settings, isReprint 
       </div>
 
       <div className="mt-1 space-y-1 text-[10px]">
-        {(order.items || []).map((item) => (
-          <div key={item.id ?? `${item.menuItemId}-${item.itemName}`}>
+        {(order.items || []).map((item, idx) => (
+          <div key={item.id ?? `${item.menuItemId}-${idx}`}>
             <div className="grid grid-cols-[1fr_24px_50px_54px] gap-1">
-              <span className="truncate">{item.itemName}</span>
+              <span className="truncate">
+                {item.itemName}
+                {item.portionName ? ` (${item.portionName})` : ''}
+              </span>
               <span className="text-right tabular-nums">{item.quantity}</span>
               <span className="text-right tabular-nums">{formatAmount(item.unitPrice)}</span>
               <span className="text-right tabular-nums">{formatAmount(item.lineSubtotal)}</span>
             </div>
+            {item.modifiersSummary && (
+              <div className="pl-2 text-[9px]">+ {item.modifiersSummary}</div>
+            )}
+            {item.kitchenNote && (
+              <div className="pl-2 text-[9px] italic">Note: {item.kitchenNote}</div>
+            )}
             {Number(item.discountAmount ?? 0) > 0 && (
               <div className="flex justify-between pl-2 text-[9px]">
                 <span>
