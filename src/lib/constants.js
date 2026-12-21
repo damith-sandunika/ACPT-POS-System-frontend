@@ -78,6 +78,21 @@ export const STOCK_MOVEMENT_LABELS = {
 
 export const TABLE_AREAS = ['Indoor', 'Garden', 'VIP']
 
+export const SHIFT_STATUSES = {
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED',
+}
+
+export const CASH_MOVEMENT_TYPES = {
+  CASH_IN: 'CASH_IN',
+  CASH_OUT: 'CASH_OUT',
+}
+
+export const CASH_MOVEMENT_LABELS = {
+  CASH_IN: 'Cash In',
+  CASH_OUT: 'Cash Out',
+}
+
 export const STORAGE_KEYS = {
   TOKEN: 'pos_token',
   USER: 'pos_user',
@@ -102,6 +117,9 @@ export const QUERY_KEYS = {
   ORDER: (id) => ['orders', id],
   ORDER_RECEIPT: (id) => ['orders', id, 'receipt'],
   TABLES: (params) => (params ? ['tables', params] : ['tables']),
+  CURRENT_SHIFT: ['shifts', 'current'],
+  SHIFTS: (params) => (params ? ['shifts', params] : ['shifts']),
+  SHIFT: (id) => ['shifts', id],
   LOW_STOCK_REPORT: ['reports', 'low-stock'],
   REVENUE_REPORT: (period, params) => ['reports', 'revenue', period, params],
   ITEM_SALES_REPORT: (params) => ['reports', 'items', params],
