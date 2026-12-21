@@ -1,0 +1,102 @@
+export const ROLES = {
+  ADMIN: 'ADMIN',
+  CASHIER: 'CASHIER',
+}
+
+export const ORDER_TYPES = {
+  DINE_IN: 'DINE_IN',
+  TAKEAWAY: 'TAKEAWAY',
+  DELIVERY: 'DELIVERY',
+}
+
+export const ORDER_TYPE_LABELS = {
+  DINE_IN: 'Dine-In',
+  TAKEAWAY: 'Takeaway',
+  DELIVERY: 'Delivery',
+}
+
+export const ORDER_STATUSES = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED',
+}
+
+export const ORDER_STATUS_LABELS = {
+  PENDING: 'Pending',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+  REFUNDED: 'Refunded',
+}
+
+export const DISCOUNT_TYPES = {
+  PERCENTAGE: 'PERCENTAGE',
+  FIXED: 'FIXED',
+}
+
+export const PAYMENT_METHODS = {
+  CASH: 'CASH',
+  CARD: 'CARD',
+}
+
+export const PAYMENT_METHOD_LABELS = {
+  CASH: 'Cash',
+  CARD: 'Card',
+}
+
+export const UNITS = ['G', 'KG', 'ML', 'L', 'PCS']
+
+export const UNIT_LABELS = {
+  G: 'Grams (g)',
+  KG: 'Kilograms (kg)',
+  ML: 'Milliliters (ml)',
+  L: 'Liters (L)',
+  PCS: 'Pieces (pcs)',
+}
+
+export const STOCK_MOVEMENT_TYPES = {
+  PURCHASE: 'PURCHASE',
+  WASTAGE: 'WASTAGE',
+  CORRECTION: 'CORRECTION',
+  SALE: 'SALE',
+  REVERSAL: 'REVERSAL',
+}
+
+export const ADJUSTMENT_TYPES = ['PURCHASE', 'WASTAGE', 'CORRECTION']
+
+export const STOCK_MOVEMENT_LABELS = {
+  PURCHASE: 'Purchase',
+  WASTAGE: 'Wastage',
+  CORRECTION: 'Correction',
+  SALE: 'Sale',
+  REVERSAL: 'Reversal',
+}
+
+export const STORAGE_KEYS = {
+  TOKEN: 'pos_token',
+  USER: 'pos_user',
+  THEME: 'pos_theme',
+}
+
+export const QUERY_KEYS = {
+  ME: ['auth', 'me'],
+  USERS: ['users'],
+  USER: (id) => ['users', id],
+  SETTINGS: ['settings'],
+  CATEGORIES: (params) => (params ? ['categories', params] : ['categories']),
+  ITEMS: (params) => (params ? ['items', params] : ['items']),
+  ITEM: (id) => ['items', id],
+  INGREDIENTS: (params) => (params ? ['ingredients', params] : ['ingredients']),
+  INGREDIENT: (id) => ['ingredients', id],
+  INGREDIENT_MOVEMENTS: (id, params) => ['ingredients', id, 'movements', params || {}],
+  CUSTOMERS: (params) => (params ? ['customers', params] : ['customers']),
+  CUSTOMER: (id) => ['customers', id],
+  CUSTOMER_ORDERS: (id, params) => ['customers', id, 'orders', params || {}],
+  ORDERS: (params) => (params ? ['orders', params] : ['orders']),
+  ORDER: (id) => ['orders', id],
+  ORDER_RECEIPT: (id) => ['orders', id, 'receipt'],
+  LOW_STOCK_REPORT: ['reports', 'low-stock'],
+  REVENUE_REPORT: (period, params) => ['reports', 'revenue', period, params],
+  ITEM_SALES_REPORT: (params) => ['reports', 'items', params],
+  DASHBOARD: ['reports', 'dashboard'],
+}
