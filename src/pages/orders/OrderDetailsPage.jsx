@@ -387,52 +387,76 @@ export function OrderDetailsPage() {
           </Card>
 
           <Card className="rounded-xl">
-            <CardHeader className="pb-2">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-base">Payment Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2.5 text-sm">
-              {order.payment ? (
-                <>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Method</span>
-                    <Badge variant="secondary">
-                      {PAYMENT_METHOD_LABELS[order.payment.method] || order.payment.method}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Paid At</span>
-                    <span>{formatDate(order.payment.paidAt)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Amount Paid</span>
-                    <MoneyText amount={order.payment.amount} className="font-medium" />
-                  </div>
-                  {order.payment.method === PAYMENT_METHODS.CASH ? (
-                    <>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Tendered</span>
-                        <MoneyText amount={order.payment.amountTendered} />
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Change</span>
-                        <MoneyText
-                          amount={order.payment.changeAmount}
-                          className="font-medium text-emerald-600 dark:text-emerald-400"
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    order.payment.cardReference && (
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Card Ref</span>
-                        <span className="font-mono text-xs">{order.payment.cardReference}</span>
-                      </div>
-                    )
-                  )}
-                </>
-              ) : (
-                <p className="text-xs text-muted-foreground">Not paid yet.</p>
+              {order.payments && order.payments.length > 1 && (
+                <Badge variant="outline" className="text-[11px]">
+                  Split ({order.payments.length})
+                </Badge>
               )}
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {(() => {
+                const paymentList =
+                  order.payments && order.payments.length > 0
+                    ? order.payments
+                    : order.payment
+                      ? [order.payment]
+                      : []
+                if (paymentList.length === 0) {
+                  return <p className="text-xs text-muted-foreground">Not paid yet.</p>
+                }
+                return paymentList.map((p, idx) => {
+                  const refText = p.reference || p.cardReference
+                  return (
+                    <div
+                      key={p.id ?? idx}
+                      className={idx > 0 ? 'space-y-2 border-t pt-3' : 'space-y-2'}
+                    >
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Method</span>
+                        <Badge variant="secondary">
+                          {PAYMENT_METHOD_LABELS[p.method] || p.method}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Amount Paid</span>
+                        <MoneyText amount={p.amount} className="font-medium" />
+                      </div>
+                      {p.method === PAYMENT_METHODS.CASH ? (
+                        <>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Tendered</span>
+                            <MoneyText amount={p.amountTendered ?? p.amount} />
+                          </div>
+                          {Number(p.changeAmount ?? 0) > 0 && (
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Change</span>
+                              <MoneyText
+                                amount={p.changeAmount}
+                                className="font-medium text-emerald-600 dark:text-emerald-400"
+                              />
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        refText && (
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Reference</span>
+                            <span className="font-mono text-xs">{refText}</span>
+                          </div>
+                        )
+                      )}
+                      {p.paidAt && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Paid At</span>
+                          <span className="text-xs">{formatDate(p.paidAt)}</span>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })
+              })()}
             </CardContent>
           </Card>
 
