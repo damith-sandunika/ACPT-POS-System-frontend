@@ -15,6 +15,7 @@ import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
 import { CategoriesPage } from '@/pages/categories/CategoriesPage'
 import { ItemsPage } from '@/pages/items/ItemsPage'
 import { IngredientsPage } from '@/pages/ingredients/IngredientsPage'
+import { SuppliersPage } from '@/pages/suppliers/SuppliersPage'
 import { LowStockReportPage } from '@/pages/reports/LowStockReportPage'
 import { RevenueReportPage } from '@/pages/reports/RevenueReportPage'
 import { UsersPage } from '@/pages/users/UsersPage'
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/items" element={<ItemsPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/ingredients" element={<IngredientsPage />} />
+            <Route path="/suppliers" element={<SuppliersPage />} />
             <Route path="/reports/low-stock" element={<LowStockReportPage />} />
             <Route path="/reports/revenue" element={<RevenueReportPage />} />
             <Route path="/users" element={<UsersPage />} />
