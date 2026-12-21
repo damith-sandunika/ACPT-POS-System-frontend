@@ -57,6 +57,7 @@ export function PosPage() {
     billDiscountValue,
     discountNote,
     applyServiceCharge,
+    parkedCarts,
     addItem,
     incrementQty,
     decrementQty,
@@ -68,6 +69,9 @@ export function PosPage() {
     setBillDiscount,
     setApplyServiceCharge,
     clearCart,
+    parkCurrentCart,
+    resumeParkedCart,
+    deleteParkedCart,
     buildOrderRequest,
   } = useCartStore()
 
@@ -172,6 +176,30 @@ export function PosPage() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [paymentOpen, lines.length, handleOpenPayment])
+
+  const handleParkCart = (label) => {
+    const parked = parkCurrentCart(label)
+    if (parked) {
+      toast.success(`Bill parked as "${parked.label}"`)
+    }
+  }
+
+  const handleResumeParkedCart = (id) => {
+    const hadActive = lines.length > 0
+    const resumed = resumeParkedCart(id)
+    if (resumed) {
+      toast.success(
+        hadActive
+          ? `Resumed "${resumed.label}" (previous cart was parked)`
+          : `Resumed "${resumed.label}"`
+      )
+    }
+  }
+
+  const handleDeleteParkedCart = (id) => {
+    deleteParkedCart(id)
+    toast.success('Parked bill removed')
+  }
 
   const handleSavePending = async () => {
     if (!validateBeforeSubmit()) return
@@ -278,6 +306,10 @@ export function PosPage() {
           cashierDiscountExceeded={cashierDiscountExceeded}
           maxCashierDiscountPercent={maxCashierDiscountPercent}
           isSavingPending={createOrderMutation.isPending || updateOrderMutation.isPending}
+          parkedCarts={parkedCarts}
+          onParkCart={handleParkCart}
+          onResumeParkedCart={handleResumeParkedCart}
+          onDeleteParkedCart={handleDeleteParkedCart}
           onOrderTypeChange={setOrderType}
           onTableNoChange={setTableNo}
           onCustomerChange={setCustomer}
