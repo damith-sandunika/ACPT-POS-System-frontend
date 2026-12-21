@@ -72,6 +72,8 @@ export const STOCK_MOVEMENT_LABELS = {
   REVERSAL: 'Reversal',
 }
 
+export const TABLE_AREAS = ['Indoor', 'Garden', 'VIP']
+
 export const STORAGE_KEYS = {
   TOKEN: 'pos_token',
   USER: 'pos_user',
@@ -95,6 +97,7 @@ export const QUERY_KEYS = {
   ORDERS: (params) => (params ? ['orders', params] : ['orders']),
   ORDER: (id) => ['orders', id],
   ORDER_RECEIPT: (id) => ['orders', id, 'receipt'],
+  TABLES: (params) => (params ? ['tables', params] : ['tables']),
   LOW_STOCK_REPORT: ['reports', 'low-stock'],
   REVENUE_REPORT: (period, params) => ['reports', 'revenue', period, params],
   ITEM_SALES_REPORT: (params) => ['reports', 'items', params],

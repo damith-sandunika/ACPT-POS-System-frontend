@@ -11,6 +11,7 @@ function invalidateOrderRelated(qc, orderId) {
   qc.invalidateQueries({ queryKey: ['items'] })
   qc.invalidateQueries({ queryKey: ['ingredients'] })
   qc.invalidateQueries({ queryKey: ['customers'] })
+  qc.invalidateQueries({ queryKey: ['tables'] })
   qc.invalidateQueries({ queryKey: ['reports'] })
 }
 
