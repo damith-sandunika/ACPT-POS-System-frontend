@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { format } from 'date-fns'
 import { ORDER_TYPES } from '@/lib/constants'
 
-const INITIAL_STATE = {
+const INITIAL_ACTIVE_CART = {
   editingOrderId: null,
   editingOrderNo: null,
   orderType: ORDER_TYPES.DINE_IN,
@@ -15,10 +16,40 @@ const INITIAL_STATE = {
   applyServiceCharge: true,
 }
 
+function buildAutoParkLabel(state) {
+  const parts = []
+  if (state.orderType === ORDER_TYPES.DINE_IN && state.tableNo?.trim()) {
+    parts.push(`Table ${state.tableNo.trim()}`)
+  }
+  if (state.customer?.name) {
+    parts.push(state.customer.name)
+  }
+  if (parts.length > 0) {
+    return parts.join(' · ')
+  }
+  return `Bill ${format(new Date(), 'HH:mm')}`
+}
+
+function extractCartSnapshot(state) {
+  return {
+    editingOrderId: state.editingOrderId,
+    editingOrderNo: state.editingOrderNo,
+    orderType: state.orderType,
+    tableNo: state.tableNo,
+    customer: state.customer,
+    lines: state.lines,
+    billDiscountType: state.billDiscountType,
+    billDiscountValue: state.billDiscountValue,
+    discountNote: state.discountNote,
+    applyServiceCharge: state.applyServiceCharge,
+  }
+}
+
 export const useCartStore = create(
   persist(
     (set, get) => ({
-      ...INITIAL_STATE,
+      ...INITIAL_ACTIVE_CART,
+      parkedCarts: [],
 
       addItem: (item) =>
         set((state) => {
@@ -121,7 +152,53 @@ export const useCartStore = create(
           applyServiceCharge: Number(order.serviceChargePercent ?? 0) > 0,
         }),
 
-      clearCart: () => set({ ...INITIAL_STATE }),
+      clearCart: () => set({ ...INITIAL_ACTIVE_CART }),
+
+      parkCurrentCart: (customLabel = '') => {
+        const state = get()
+        if (!state.lines || state.lines.length === 0) return null
+        const entry = {
+          id: `park-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label: customLabel.trim() || buildAutoParkLabel(state),
+          parkedAt: new Date().toISOString(),
+          snapshot: extractCartSnapshot(state),
+        }
+        set({
+          ...INITIAL_ACTIVE_CART,
+          parkedCarts: [entry, ...(state.parkedCarts || [])],
+        })
+        return entry
+      },
+
+      resumeParkedCart: (id) => {
+        const state = get()
+        const target = (state.parkedCarts || []).find((p) => p.id === id)
+        if (!target) return null
+
+        let nextParked = (state.parkedCarts || []).filter((p) => p.id !== id)
+
+        if (state.lines && state.lines.length > 0) {
+          const autoParked = {
+            id: `park-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            label: buildAutoParkLabel(state),
+            parkedAt: new Date().toISOString(),
+            snapshot: extractCartSnapshot(state),
+          }
+          nextParked = [autoParked, ...nextParked]
+        }
+
+        set({
+          ...INITIAL_ACTIVE_CART,
+          ...target.snapshot,
+          parkedCarts: nextParked,
+        })
+        return target
+      },
+
+      deleteParkedCart: (id) =>
+        set((state) => ({
+          parkedCarts: (state.parkedCarts || []).filter((p) => p.id !== id),
+        })),
 
       buildOrderRequest: (payment = null) => {
         const state = get()
