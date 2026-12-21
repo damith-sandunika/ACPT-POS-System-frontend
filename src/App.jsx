@@ -1,122 +1,97 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from '@/routes/ProtectedRoute'
+import { RoleRoute } from '@/routes/RoleRoute'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { AuthLayout } from '@/components/layout/AuthLayout'
+import { LoginPage } from '@/pages/auth/LoginPage'
+import { NotFoundPage } from '@/pages/errors/NotFoundPage'
+import { ForbiddenPage } from '@/pages/errors/ForbiddenPage'
+import { PageHeader } from '@/components/common/PageHeader'
+import { useAuth } from '@/hooks/useAuth'
+import { ROLES } from '@/lib/constants'
 
-function App() {
-  const [count, setCount] = useState(0)
+function HomeRoute() {
+  const { user } = useAuth()
+  if (user?.role === ROLES.CASHIER) {
+    return <Navigate to="/pos" replace />
+  }
+  return <PlaceholderPage title="Dashboard" description="Overview of today's restaurant performance" />
+}
 
+function PlaceholderPage({ title, description }) {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <div className="space-y-6">
+      <PageHeader title={title} description={description} />
+    </div>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomeRoute />} />
+          <Route
+            path="/pos"
+            element={<PlaceholderPage title="POS Terminal" description="Create and pay orders" />}
+          />
+          <Route
+            path="/orders"
+            element={<PlaceholderPage title="Orders" description="View and manage orders" />}
+          />
+          <Route
+            path="/orders/:id"
+            element={<PlaceholderPage title="Order Details" description="Inspect order and receipt" />}
+          />
+          <Route
+            path="/customers"
+            element={<PlaceholderPage title="Customers" description="Manage restaurant customers" />}
+          />
+          <Route
+            path="/customers/:id"
+            element={<PlaceholderPage title="Customer Profile" description="Customer details and history" />}
+          />
+
+          <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
+            <Route
+              path="/items"
+              element={<PlaceholderPage title="Menu Items" description="Manage menu items and recipes" />}
+            />
+            <Route
+              path="/categories"
+              element={<PlaceholderPage title="Categories" description="Organize menu categories" />}
+            />
+            <Route
+              path="/ingredients"
+              element={<PlaceholderPage title="Ingredients & Stock" description="Track inventory levels" />}
+            />
+            <Route
+              path="/reports/low-stock"
+              element={<PlaceholderPage title="Low Stock Report" description="Ingredients below reorder level" />}
+            />
+            <Route
+              path="/reports/revenue"
+              element={<PlaceholderPage title="Revenue & Profit Reports" description="Daily, weekly, and monthly analysis" />}
+            />
+            <Route
+              path="/users"
+              element={<PlaceholderPage title="Users" description="Manage staff accounts" />}
+            />
+            <Route
+              path="/settings"
+              element={<PlaceholderPage title="Settings" description="Shop, receipt, and POS preferences" />}
+            />
+          </Route>
+
+          <Route path="/403" element={<ForbiddenPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
