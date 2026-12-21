@@ -4,6 +4,8 @@ import { RoleRoute } from '@/routes/RoleRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { LoginPage } from '@/pages/auth/LoginPage'
+import { CustomersPage } from '@/pages/customers/CustomersPage'
+import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
 import { CategoriesPage } from '@/pages/categories/CategoriesPage'
 import { ItemsPage } from '@/pages/items/ItemsPage'
 import { IngredientsPage } from '@/pages/ingredients/IngredientsPage'
@@ -51,14 +53,8 @@ export default function App() {
             path="/orders/:id"
             element={<PlaceholderPage title="Order Details" description="Inspect order and receipt" />}
           />
-          <Route
-            path="/customers"
-            element={<PlaceholderPage title="Customers" description="Manage restaurant customers" />}
-          />
-          <Route
-            path="/customers/:id"
-            element={<PlaceholderPage title="Customer Profile" description="Customer details and history" />}
-          />
+          <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/customers/:id" element={<CustomerDetailsPage />} />
 
           <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
             <Route path="/items" element={<ItemsPage />} />
