@@ -62,12 +62,14 @@ export function DashboardPage() {
             <StatCard
               title="Today's Net Sales"
               value={<MoneyText amount={data?.todayNetSales} />}
+              trendPercent={data?.netSalesChangePercent}
               subtitle={`${data?.todayOrders ?? 0} completed orders`}
               icon={Wallet}
             />
             <StatCard
               title="Today's Orders"
               value={<span className="tabular-nums">{data?.todayOrders ?? 0}</span>}
+              trendPercent={data?.ordersChangePercent}
               subtitle="Completed orders today"
               icon={ReceiptText}
               iconClassName="bg-blue-500/10 text-blue-600 dark:text-blue-400"
@@ -76,6 +78,7 @@ export function DashboardPage() {
             <StatCard
               title="Today's Gross Profit"
               value={<MoneyText amount={data?.todayGrossProfit} />}
+              trendPercent={data?.grossProfitChangePercent}
               subtitle={`Profit Margin: ${formatPercent(data?.todayProfitMarginPercent)}`}
               icon={TrendingUp}
               iconClassName="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"

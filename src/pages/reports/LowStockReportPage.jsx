@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, CheckCircle2, Package, Printer, Utensils } from 'lucide-react'
+import { format } from 'date-fns'
+import { AlertTriangle, CheckCircle2, Download, Package, Printer, Utensils } from 'lucide-react'
+import { toast } from 'sonner'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +12,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { EmptyState } from '@/components/common/EmptyState'
 import { useLowStockReport } from '@/hooks/queries/useReports'
 import { formatQty } from '@/lib/formatters'
+import { exportToCsv } from '@/lib/csv'
 
 export function LowStockReportPage() {
   const navigate = useNavigate()
@@ -73,6 +76,27 @@ export function LowStockReportPage() {
     []
   )
 
+  const handleExportCsv = () => {
+    if (ingredients.length === 0) {
+      toast.info('No low-stock ingredients to export')
+      return
+    }
+    const rows = ingredients.map((ing) => [
+      ing.name,
+      ing.unit,
+      Number(ing.currentStock ?? 0).toFixed(3),
+      Number(ing.reorderLevel ?? 0).toFixed(3),
+      Number(ing.shortage ?? 0).toFixed(3),
+      ing.status,
+    ])
+    exportToCsv(
+      `low-stock-report-${format(new Date(), 'yyyy-MM-dd')}.csv`,
+      ['Ingredient', 'Unit', 'Current Stock', 'Reorder Level', 'Shortage', 'Status'],
+      rows
+    )
+    toast.success('Low stock report CSV exported')
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -84,9 +108,17 @@ export function LowStockReportPage() {
               <Package className="size-4" />
               Manage Stock
             </Button>
+            <Button
+              variant="outline"
+              onClick={handleExportCsv}
+              disabled={isLoading || ingredients.length === 0}
+            >
+              <Download className="size-4" />
+              Export CSV
+            </Button>
             <Button variant="outline" onClick={() => window.print()}>
               <Printer className="size-4" />
-              Print Report
+              Print / Save PDF
             </Button>
           </div>
         }
