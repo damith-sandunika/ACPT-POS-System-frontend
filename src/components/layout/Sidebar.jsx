@@ -9,6 +9,7 @@ import {
   Utensils,
   FolderKanban,
   Package,
+  Truck,
   AlertTriangle,
   BarChart3,
   UserCog,
@@ -42,6 +43,7 @@ const NAV_GROUPS = [
       { to: '/items', label: 'Menu Items', icon: Utensils, roles: [ROLES.ADMIN] },
       { to: '/categories', label: 'Categories', icon: FolderKanban, roles: [ROLES.ADMIN] },
       { to: '/ingredients', label: 'Ingredients', icon: Package, roles: [ROLES.ADMIN] },
+      { to: '/suppliers', label: 'Suppliers', icon: Truck, roles: [ROLES.ADMIN] },
     ],
   },
   {
