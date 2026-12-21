@@ -4,6 +4,9 @@ import { RoleRoute } from '@/routes/RoleRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { LoginPage } from '@/pages/auth/LoginPage'
+import { CategoriesPage } from '@/pages/categories/CategoriesPage'
+import { ItemsPage } from '@/pages/items/ItemsPage'
+import { IngredientsPage } from '@/pages/ingredients/IngredientsPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { ForbiddenPage } from '@/pages/errors/ForbiddenPage'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -58,18 +61,9 @@ export default function App() {
           />
 
           <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
-            <Route
-              path="/items"
-              element={<PlaceholderPage title="Menu Items" description="Manage menu items and recipes" />}
-            />
-            <Route
-              path="/categories"
-              element={<PlaceholderPage title="Categories" description="Organize menu categories" />}
-            />
-            <Route
-              path="/ingredients"
-              element={<PlaceholderPage title="Ingredients & Stock" description="Track inventory levels" />}
-            />
+            <Route path="/items" element={<ItemsPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/ingredients" element={<IngredientsPage />} />
             <Route
               path="/reports/low-stock"
               element={<PlaceholderPage title="Low Stock Report" description="Ingredients below reorder level" />}
