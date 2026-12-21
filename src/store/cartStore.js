@@ -7,6 +7,7 @@ const INITIAL_ACTIVE_CART = {
   editingOrderId: null,
   editingOrderNo: null,
   orderType: ORDER_TYPES.DINE_IN,
+  tableId: null,
   tableNo: '',
   customer: null,
   lines: [],
@@ -35,6 +36,7 @@ function extractCartSnapshot(state) {
     editingOrderId: state.editingOrderId,
     editingOrderNo: state.editingOrderNo,
     orderType: state.orderType,
+    tableId: state.tableId,
     tableNo: state.tableNo,
     customer: state.customer,
     lines: state.lines,
@@ -114,10 +116,18 @@ export const useCartStore = create(
       setOrderType: (orderType) =>
         set((state) => ({
           orderType,
+          tableId: orderType === ORDER_TYPES.DINE_IN ? state.tableId : null,
           tableNo: orderType === ORDER_TYPES.DINE_IN ? state.tableNo : '',
         })),
 
-      setTableNo: (tableNo) => set({ tableNo }),
+      setTableNo: (tableNo) => set({ tableNo, tableId: null }),
+
+      setTable: (tableId, tableNo) =>
+        set({
+          orderType: ORDER_TYPES.DINE_IN,
+          tableId: tableId ?? null,
+          tableNo: tableNo || '',
+        }),
 
       setCustomer: (customer) => set({ customer }),
 
@@ -135,6 +145,7 @@ export const useCartStore = create(
           editingOrderId: order.id,
           editingOrderNo: order.orderNo,
           orderType: order.orderType,
+          tableId: order.tableId ?? null,
           tableNo: order.tableNo || '',
           customer: order.customer || null,
           lines: (order.items || []).map((it) => ({
@@ -204,6 +215,7 @@ export const useCartStore = create(
         const state = get()
         const payload = {
           orderType: state.orderType,
+          tableId: state.orderType === ORDER_TYPES.DINE_IN ? state.tableId ?? null : null,
           tableNo:
             state.orderType === ORDER_TYPES.DINE_IN && state.tableNo.trim()
               ? state.tableNo.trim()

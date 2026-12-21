@@ -50,6 +50,7 @@ export function PosPage() {
     editingOrderId,
     editingOrderNo,
     orderType,
+    tableId,
     tableNo,
     customer,
     lines,
@@ -65,6 +66,7 @@ export function PosPage() {
     setLineDiscount,
     setOrderType,
     setTableNo,
+    setTable,
     setCustomer,
     setBillDiscount,
     setApplyServiceCharge,
@@ -294,6 +296,7 @@ export function PosPage() {
           editingOrderId={editingOrderId}
           editingOrderNo={editingOrderNo}
           orderType={orderType}
+          tableId={tableId}
           tableNo={tableNo}
           customer={customer}
           totals={totals}
@@ -312,6 +315,7 @@ export function PosPage() {
           onDeleteParkedCart={handleDeleteParkedCart}
           onOrderTypeChange={setOrderType}
           onTableNoChange={setTableNo}
+          onSelectTable={setTable}
           onCustomerChange={setCustomer}
           onIncrementQty={incrementQty}
           onDecrementQty={decrementQty}
