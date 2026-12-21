@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { CreditCard, Loader2, Save, ShoppingCart, Trash2, X } from 'lucide-react'
+import { CreditCard, Loader2, PauseCircle, Save, ShoppingCart, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { OrderTypeSelector } from './OrderTypeSelector'
 import { CustomerSelector } from './CustomerSelector'
 import { CartLine } from './CartLine'
 import { CartTotals } from './CartTotals'
 import { DiscountDialog } from './DiscountDialog'
+import { ParkedBillsBar } from './ParkedBillsBar'
 
 export function Cart({
   editingOrderId,
@@ -25,6 +28,10 @@ export function Cart({
   cashierDiscountExceeded,
   maxCashierDiscountPercent,
   isSavingPending,
+  parkedCarts = [],
+  onParkCart,
+  onResumeParkedCart,
+  onDeleteParkedCart,
   onOrderTypeChange,
   onTableNoChange,
   onCustomerChange,
@@ -39,8 +46,17 @@ export function Cart({
   onOpenPayment,
 }) {
   const [discountTarget, setDiscountTarget] = useState(null) // 'BILL' | line object | null
+  const [parkOpen, setParkOpen] = useState(false)
+  const [parkLabel, setParkLabel] = useState('')
 
   const hasLines = totals.lines.length > 0
+
+  const handleConfirmPark = (e) => {
+    e?.preventDefault()
+    onParkCart?.(parkLabel)
+    setParkLabel('')
+    setParkOpen(false)
+  }
 
   return (
     <div className="flex h-full flex-col rounded-2xl border bg-card shadow-xs">
@@ -57,28 +73,86 @@ export function Cart({
             </Badge>
           )}
         </div>
-        {(hasLines || editingOrderId) && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={onClearCart}
-            className="text-muted-foreground hover:text-destructive"
-          >
-            {editingOrderId ? (
-              <>
-                <X className="size-3.5" />
-                Cancel Edit
-              </>
-            ) : (
-              <>
-                <Trash2 className="size-3.5" />
-                Clear
-              </>
-            )}
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {hasLines && (
+            <Popover open={parkOpen} onOpenChange={setParkOpen}>
+              <PopoverTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="gap-1"
+                  >
+                    <PauseCircle className="size-3.5" />
+                    Park Bill
+                  </Button>
+                }
+              />
+              <PopoverContent align="end" className="w-64 p-3">
+                <form onSubmit={handleConfirmPark} className="space-y-2.5">
+                  <div>
+                    <p className="text-xs font-semibold">Park Current Bill</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Optional label (auto-filled from table, customer, or time).
+                    </p>
+                  </div>
+                  <Input
+                    value={parkLabel}
+                    onChange={(e) => setParkLabel(e.target.value)}
+                    placeholder="e.g. Table 5 / Walk-in"
+                    maxLength={40}
+                    className="h-8 text-xs"
+                    autoFocus
+                  />
+                  <div className="flex justify-end gap-1.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => setParkOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" size="xs">
+                      Park
+                    </Button>
+                  </div>
+                </form>
+              </PopoverContent>
+            </Popover>
+          )}
+          {(hasLines || editingOrderId) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={onClearCart}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              {editingOrderId ? (
+                <>
+                  <X className="size-3.5" />
+                  Cancel Edit
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-3.5" />
+                  Clear
+                </>
+              )}
+            </Button>
+          )}
+        </div>
       </div>
+
+      {/* Parked Bills Strip */}
+      <ParkedBillsBar
+        parkedCarts={parkedCarts}
+        serviceChargePercent={serviceChargePercent}
+        onResume={onResumeParkedCart}
+        onDelete={onDeleteParkedCart}
+      />
 
       {/* Order Type + Customer */}
       <div className="space-y-2.5 border-b px-4 py-3">
