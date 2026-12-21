@@ -93,6 +93,18 @@ export const CASH_MOVEMENT_LABELS = {
   CASH_OUT: 'Cash Out',
 }
 
+export const PURCHASE_PAYMENT_STATUSES = {
+  PAID: 'PAID',
+  PARTIAL: 'PARTIAL',
+  UNPAID: 'UNPAID',
+}
+
+export const PURCHASE_PAYMENT_STATUS_LABELS = {
+  PAID: 'Paid',
+  PARTIAL: 'Partial',
+  UNPAID: 'Unpaid',
+}
+
 export const STORAGE_KEYS = {
   TOKEN: 'pos_token',
   USER: 'pos_user',
@@ -120,6 +132,9 @@ export const QUERY_KEYS = {
   CURRENT_SHIFT: ['shifts', 'current'],
   SHIFTS: (params) => (params ? ['shifts', params] : ['shifts']),
   SHIFT: (id) => ['shifts', id],
+  SUPPLIERS: (params) => (params ? ['suppliers', params] : ['suppliers']),
+  PURCHASES: (params) => (params ? ['purchases', params] : ['purchases']),
+  PURCHASE: (id) => ['purchases', id],
   LOW_STOCK_REPORT: ['reports', 'low-stock'],
   REVENUE_REPORT: (period, params) => ['reports', 'revenue', period, params],
   ITEM_SALES_REPORT: (params) => ['reports', 'items', params],

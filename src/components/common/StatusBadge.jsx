@@ -112,6 +112,23 @@ const CONFIG = {
     icon: ArrowDownCircle,
     className: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30',
   },
+
+  // Purchase payment statuses
+  PAID: {
+    label: 'Paid',
+    icon: CheckCircle2,
+    className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+  },
+  PARTIAL: {
+    label: 'Partial',
+    icon: Clock,
+    className: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
+  },
+  UNPAID: {
+    label: 'Unpaid',
+    icon: AlertTriangle,
+    className: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30',
+  },
 }
 
 export function StatusBadge({ status, label, className }) {
