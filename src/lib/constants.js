@@ -37,11 +37,15 @@ export const DISCOUNT_TYPES = {
 export const PAYMENT_METHODS = {
   CASH: 'CASH',
   CARD: 'CARD',
+  LANKA_QR: 'LANKA_QR',
+  BANK_TRANSFER: 'BANK_TRANSFER',
 }
 
 export const PAYMENT_METHOD_LABELS = {
   CASH: 'Cash',
   CARD: 'Card',
+  LANKA_QR: 'LankaQR',
+  BANK_TRANSFER: 'Bank Transfer',
 }
 
 export const UNITS = ['G', 'KG', 'ML', 'L', 'PCS']
