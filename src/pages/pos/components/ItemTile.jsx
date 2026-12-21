@@ -5,6 +5,9 @@ import { cn } from '@/lib/utils'
 
 export function ItemTile({ item, qtyInCart = 0, onAdd }) {
   const unavailable = !item.available
+  const hasOptions =
+    (item.portions || []).some((p) => p.active !== false) ||
+    (item.modifiers || []).some((m) => m.active !== false)
 
   return (
     <button
@@ -21,17 +24,24 @@ export function ItemTile({ item, qtyInCart = 0, onAdd }) {
     >
       <div className="flex items-start justify-between gap-2">
         <span className="font-mono text-[11px] text-muted-foreground">{item.code}</span>
-        {qtyInCart > 0 && (
-          <Badge className="h-5 min-w-5 justify-center px-1.5 text-[11px] tabular-nums">
-            {qtyInCart}
-          </Badge>
-        )}
-        {unavailable && (
-          <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground">
-            <Ban className="size-2.5" />
-            Out
-          </Badge>
-        )}
+        <div className="flex items-center gap-1">
+          {hasOptions && !unavailable && (
+            <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+              Options
+            </Badge>
+          )}
+          {qtyInCart > 0 && (
+            <Badge className="h-5 min-w-5 justify-center px-1.5 text-[11px] tabular-nums">
+              {qtyInCart}
+            </Badge>
+          )}
+          {unavailable && (
+            <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground">
+              <Ban className="size-2.5" />
+              Out
+            </Badge>
+          )}
+        </div>
       </div>
 
       <div className="mt-2">

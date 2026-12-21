@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { format } from 'date-fns'
 import { ORDER_TYPES } from '@/lib/constants'
+import { computeEffectiveUnitPrice, roundMoney } from '@/lib/pricing'
 
 const INITIAL_ACTIVE_CART = {
   editingOrderId: null,
@@ -15,6 +16,20 @@ const INITIAL_ACTIVE_CART = {
   billDiscountValue: 0,
   discountNote: '',
   applyServiceCharge: true,
+}
+
+export function makeLineKey({ menuItemId, portionId = null, modifierIds = [], kitchenNote = '' }) {
+  const sortedMods = [...(modifierIds || [])]
+    .map(Number)
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b)
+    .join(',')
+  const normNote = (kitchenNote || '').trim().toLowerCase()
+  return `${menuItemId}|${portionId ?? ''}|${sortedMods}|${normNote}`
+}
+
+function getLineId(line) {
+  return line.lineKey || makeLineKey(line)
 }
 
 function buildAutoParkLabel(state) {
@@ -53,25 +68,61 @@ export const useCartStore = create(
       ...INITIAL_ACTIVE_CART,
       parkedCarts: [],
 
-      addItem: (item) =>
+      addItem: (item, options = {}) =>
         set((state) => {
-          const existing = state.lines.find((l) => l.menuItemId === item.id)
+          const portion = options.portion || null
+          const modifiers = options.modifiers || []
+          const kitchenNote = (options.kitchenNote || '').trim()
+          const qtyToAdd = Math.max(1, Number(options.quantity ?? 1))
+
+          const portionId = portion?.id ?? null
+          const portionName = portion?.name ?? null
+          const modifierIds = modifiers.map((m) => Number(m.id)).filter(Number.isFinite)
+          const modifiersSummary =
+            modifiers.length > 0 ? modifiers.map((m) => m.name).join(', ') : null
+          const modifiersPrice = roundMoney(
+            modifiers.reduce((sum, m) => sum + Number(m.price ?? 0), 0)
+          )
+          const basePrice =
+            portion && portion.sellingPrice != null
+              ? Number(portion.sellingPrice)
+              : Number(item.sellingPrice)
+          const unitPrice = computeEffectiveUnitPrice(basePrice, modifiersPrice)
+
+          const lineKey = makeLineKey({
+            menuItemId: item.id,
+            portionId,
+            modifierIds,
+            kitchenNote,
+          })
+
+          const existing = state.lines.find((l) => getLineId(l) === lineKey)
           if (existing) {
             return {
               lines: state.lines.map((l) =>
-                l.menuItemId === item.id ? { ...l, quantity: l.quantity + 1 } : l
+                getLineId(l) === lineKey
+                  ? { ...l, lineKey, quantity: l.quantity + qtyToAdd }
+                  : l
               ),
             }
           }
+
           return {
             lines: [
               ...state.lines,
               {
+                lineKey,
                 menuItemId: item.id,
                 code: item.code,
                 name: item.name,
-                unitPrice: Number(item.sellingPrice),
-                quantity: 1,
+                portionId,
+                portionName,
+                modifierIds,
+                modifiersSummary,
+                modifiersPrice,
+                kitchenNote,
+                unitPrice,
+                quantity: qtyToAdd,
                 discountType: null,
                 discountValue: 0,
               },
@@ -79,31 +130,31 @@ export const useCartStore = create(
           }
         }),
 
-      incrementQty: (menuItemId) =>
+      incrementQty: (lineKey) =>
         set((state) => ({
           lines: state.lines.map((l) =>
-            l.menuItemId === menuItemId ? { ...l, quantity: l.quantity + 1 } : l
+            getLineId(l) === lineKey ? { ...l, quantity: l.quantity + 1 } : l
           ),
         })),
 
-      decrementQty: (menuItemId) =>
+      decrementQty: (lineKey) =>
         set((state) => ({
           lines: state.lines
             .map((l) =>
-              l.menuItemId === menuItemId ? { ...l, quantity: l.quantity - 1 } : l
+              getLineId(l) === lineKey ? { ...l, quantity: l.quantity - 1 } : l
             )
             .filter((l) => l.quantity > 0),
         })),
 
-      removeLine: (menuItemId) =>
+      removeLine: (lineKey) =>
         set((state) => ({
-          lines: state.lines.filter((l) => l.menuItemId !== menuItemId),
+          lines: state.lines.filter((l) => getLineId(l) !== lineKey),
         })),
 
-      setLineDiscount: (menuItemId, discountType, discountValue) =>
+      setLineDiscount: (lineKey, discountType, discountValue) =>
         set((state) => ({
           lines: state.lines.map((l) =>
-            l.menuItemId === menuItemId
+            getLineId(l) === lineKey
               ? {
                   ...l,
                   discountType: discountValue > 0 ? discountType : null,
@@ -112,6 +163,18 @@ export const useCartStore = create(
               : l
           ),
         })),
+
+      setLineNote: (lineKey, kitchenNote) =>
+        set((state) => {
+          const trimmed = (kitchenNote || '').trim()
+          return {
+            lines: state.lines.map((l) => {
+              if (getLineId(l) !== lineKey) return l
+              const updated = { ...l, kitchenNote: trimmed }
+              return { ...updated, lineKey: makeLineKey(updated) }
+            }),
+          }
+        }),
 
       setOrderType: (orderType) =>
         set((state) => ({
@@ -148,15 +211,27 @@ export const useCartStore = create(
           tableId: order.tableId ?? null,
           tableNo: order.tableNo || '',
           customer: order.customer || null,
-          lines: (order.items || []).map((it) => ({
-            menuItemId: it.menuItemId,
-            code: '',
-            name: it.itemName,
-            unitPrice: Number(it.unitPrice),
-            quantity: Number(it.quantity),
-            discountType: it.discountType || null,
-            discountValue: Number(it.discountValue ?? 0),
-          })),
+          lines: (order.items || []).map((it, idx) => {
+            const line = {
+              menuItemId: it.menuItemId,
+              code: '',
+              name: it.itemName,
+              portionId: it.portionId ?? null,
+              portionName: it.portionName ?? null,
+              modifierIds: it.modifierIds ?? [],
+              modifiersSummary: it.modifiersSummary ?? null,
+              modifiersPrice: Number(it.modifiersPrice ?? 0),
+              kitchenNote: it.kitchenNote || '',
+              unitPrice: Number(it.unitPrice),
+              quantity: Number(it.quantity),
+              discountType: it.discountType || null,
+              discountValue: Number(it.discountValue ?? 0),
+            }
+            return {
+              ...line,
+              lineKey: `${makeLineKey(line)}#${it.id ?? idx}`,
+            }
+          }),
           billDiscountType: order.billDiscountType || null,
           billDiscountValue: Number(order.billDiscountValue ?? 0),
           discountNote: order.discountNote || '',
@@ -211,7 +286,7 @@ export const useCartStore = create(
           parkedCarts: (state.parkedCarts || []).filter((p) => p.id !== id),
         })),
 
-      buildOrderRequest: (payment = null) => {
+      buildOrderRequest: (paymentOrPayments = null) => {
         const state = get()
         const payload = {
           orderType: state.orderType,
@@ -223,6 +298,9 @@ export const useCartStore = create(
           customerId: state.customer?.id ?? null,
           items: state.lines.map((l) => ({
             menuItemId: l.menuItemId,
+            ...(l.portionId ? { portionId: l.portionId } : {}),
+            ...(l.modifierIds && l.modifierIds.length > 0 ? { modifierIds: l.modifierIds } : {}),
+            ...(l.kitchenNote?.trim() ? { kitchenNote: l.kitchenNote.trim() } : {}),
             quantity: l.quantity,
             ...(l.discountType && l.discountValue > 0
               ? { discountType: l.discountType, discountValue: Number(l.discountValue) }
@@ -235,10 +313,15 @@ export const useCartStore = create(
               }
             : {}),
           ...(state.discountNote.trim() ? { discountNote: state.discountNote.trim() } : {}),
-          applyServiceCharge: state.orderType === ORDER_TYPES.DINE_IN ? state.applyServiceCharge : false,
+          applyServiceCharge:
+            state.orderType === ORDER_TYPES.DINE_IN ? state.applyServiceCharge : false,
         }
-        if (payment) {
-          payload.payment = payment
+        if (paymentOrPayments) {
+          if (Array.isArray(paymentOrPayments.payments)) {
+            payload.payments = paymentOrPayments.payments
+          } else {
+            payload.payment = paymentOrPayments
+          }
         }
         return payload
       },
